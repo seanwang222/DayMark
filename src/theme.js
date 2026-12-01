@@ -24,6 +24,9 @@ const baseComponents = {
     },
   },
   MuiDialog: {
+    // html 带 overflow-y: scroll + scrollbar-gutter: stable，MUI 滚动锁会把这条常驻滚动条藏掉，
+    // 右侧留下一列没被遮罩压暗的空条；应用实际滚动都在内容区内部，不需要锁窗口
+    defaultProps: { disableScrollLock: true },
     styleOverrides: {
       paper: { backgroundImage: 'none', borderRadius: '16px' },
     },

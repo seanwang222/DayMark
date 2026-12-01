@@ -268,9 +268,14 @@ function AlmanacPage() {
               bgcolor: 'background.paper',
               borderRadius: '14px',
               px: 0.5,
+              transition: 'background-color 0.2s ease, border-color 0.2s ease',
+              // 悬停高亮挂在整条控件上：色块铺满 pill 内部（含箭头两侧），不再只是中间一小块
+              '&:hover': { bgcolor: 'rgba(210,153,34,0.08)', borderColor: 'rgba(210,153,34,0.5)' },
+              '&:hover .date-label, &:hover .date-sub': { color: GOLD_LIGHT },
+              '&:hover .date-arrow': { color: TEXT },
             }}
           >
-            <IconButton size="small" onClick={() => moveDay(-1)} aria-label="前一天" sx={{ color: MUTED }}>
+            <IconButton size="small" onClick={() => moveDay(-1)} aria-label="前一天" className="date-arrow" sx={{ color: MUTED, '&:hover': { bgcolor: 'transparent' } }}>
               <ChevronLeftIcon fontSize="small" />
             </IconButton>
             <Box
@@ -293,13 +298,12 @@ function AlmanacPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '2px',
-                '&:hover': { bgcolor: 'rgba(210,153,34,0.08)', color: GOLD_LIGHT },
-                '&:hover .date-sub': { color: GOLD_LIGHT },
                 '&:focus-visible': { outline: '2px solid rgba(210,153,34,0.65)', outlineOffset: 1 },
               }}
             >
               <Box
                 component="span"
+                className="date-label"
                 sx={{ fontSize: { xs: '0.76rem', sm: '0.82rem' }, fontWeight: 600, lineHeight: 1.15, whiteSpace: 'nowrap' }}
               >
                 {dateLabel}
@@ -312,7 +316,7 @@ function AlmanacPage() {
                 星期{data.weekday}{isToday ? ' · 今天' : ''}
               </Box>
             </Box>
-            <IconButton size="small" onClick={() => moveDay(1)} aria-label="后一天" sx={{ color: MUTED }}>
+            <IconButton size="small" onClick={() => moveDay(1)} aria-label="后一天" className="date-arrow" sx={{ color: MUTED, '&:hover': { bgcolor: 'transparent' } }}>
               <ChevronRightIcon fontSize="small" />
             </IconButton>
             <input
