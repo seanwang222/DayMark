@@ -367,16 +367,29 @@ function SchedulePage() {
   const notes = useMemo(() => getQuickNotes(selectedDate), [selectedDate, version]);
 
   return (
-    <Box sx={{ px: 1.5, pt: 2, pb: 2, width: '100%', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Typography variant="h4" sx={{ mb: 1, color: '#c9d1d9' }}>
-        日程
-      </Typography>
+    <Box
+      data-schedule-page
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
+        gap: 2,
+        height: { xs: 'auto', md: '100%' },
+        minHeight: '100%',
+        overflow: { xs: 'visible', md: 'hidden' },
+        px: 1.5,
+        pt: 2,
+        pb: 2,
+        width: '100%',
+      }}
+    >
+      {/* 月历（仅展示打卡项）：标题、月份导航、星期与图例固定，只有日期格区域滚动 */}
+      <Box sx={{ flex: 2, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', px: 0.5 }}>
+        <Typography variant="h4" sx={{ mb: 1, color: '#c9d1d9', flexShrink: 0 }}>
+          日程
+        </Typography>
 
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, flex: 1, minHeight: 0 }}>
-        {/* 月历（仅展示打卡项） */}
-        <Box sx={{ flex: 2, minWidth: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', scrollbarGutter: 'stable' }}>
           {/* 月份导航 + 今天（圆角矩形容器，样式与汇总统计的月份选择一致） */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, flexShrink: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#161b22', borderRadius: '16px', px: 0.5, border: '1px solid #30363d', height: 44 }}>
               <IconButton size="small" onClick={goPrev} sx={{ color: '#8b949e', '&:hover': { color: '#fff' } }}>
                 <ChevronLeftIcon />
@@ -408,7 +421,7 @@ function SchedulePage() {
           </Box>
 
           {/* 星期表头 */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', mb: 0.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', mb: 0.5, flexShrink: 0 }}>
             {WEEK_HEADERS.map((w) => (
               <Typography key={w} variant="caption" sx={{ textAlign: 'center', color: '#6e7681', fontSize: '0.72rem', fontWeight: 600 }}>
                 {w}
@@ -416,72 +429,84 @@ function SchedulePage() {
             ))}
           </Box>
 
-          {/* 日期格 */}
+          {/* 日期格：宽屏下这里是左栏唯一滚动区，行高只由可视高度与月份周数决定 */}
           <Box
+            data-schedule-calendar-scroll
             sx={{
-              flex: 1,
+              flex: { xs: '0 0 auto', md: 1 },
               minHeight: 0,
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gridAutoRows: '1fr',
-              gap: 0.5,
-              bgcolor: '#161b22',
-              border: '1px solid #30363d',
-              borderRadius: '16px',
-              p: 0.5,
+              overflowY: { xs: 'visible', md: 'auto' },
+              overflowX: 'hidden',
+              scrollbarGutter: 'stable',
+              pr: { xs: 0, md: 0.5 },
             }}
           >
-            {dayCells.map((d, idx) => {
-              if (d === null) return <Box key={`b${idx}`} />;
-              const dateStr = `${viewYear}-${pad(viewMonth)}-${pad(d)}`;
-              const isToday = dateStr === todayStr;
-              const isSelected = dateStr === selectedDate;
-              const entries = getEntries(dateStr);
-              const checkinEntries = entries.filter((e) => e.kind === 'checkin');
-              return (
-                <Box
-                  key={dateStr}
-                  onClick={() => setSelectedDate(dateStr)}
-                  sx={{
-                    minHeight: 104,
-                    p: 0.5,
-                    borderRadius: '16px',
-                    cursor: 'pointer',
-                    border: '1px solid',
-                    borderColor: isSelected ? '#1f6feb' : '#21262d',
-                    bgcolor: isSelected ? 'rgba(31,111,235,0.08)' : 'transparent',
-                    transition: 'background 0.15s, border 0.15s',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 0.2,
-                    '&:hover': { borderColor: '#388bfd', bgcolor: 'rgba(177,186,196,0.06)' },
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontWeight: isToday ? 700 : 500,
-                        color: isToday ? '#1f6feb' : '#8b949e',
-                        fontSize: '0.78rem',
-                      }}
-                    >
-                      {d}
-                    </Typography>
+            <Box
+              sx={{
+                height: { xs: 'auto', md: '100%' },
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, 1fr)',
+                gridAutoRows: { xs: '104px', md: 'minmax(104px, 1fr)' },
+                gap: 0.5,
+                bgcolor: '#161b22',
+                border: '1px solid #30363d',
+                borderRadius: '16px',
+                p: 0.5,
+              }}
+            >
+              {dayCells.map((d, idx) => {
+                if (d === null) return <Box key={`b${idx}`} />;
+                const dateStr = `${viewYear}-${pad(viewMonth)}-${pad(d)}`;
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === selectedDate;
+                const entries = getEntries(dateStr);
+                const checkinEntries = entries.filter((e) => e.kind === 'checkin');
+                return (
+                  <Box
+                    key={dateStr}
+                    onClick={() => setSelectedDate(dateStr)}
+                    sx={{
+                      minHeight: 0,
+                      p: 0.5,
+                      borderRadius: '16px',
+                      cursor: 'pointer',
+                      border: '1px solid',
+                      borderColor: isSelected ? '#1f6feb' : '#21262d',
+                      bgcolor: isSelected ? 'rgba(31,111,235,0.08)' : 'transparent',
+                      transition: 'background 0.15s, border 0.15s',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 0.2,
+                      overflow: 'hidden',
+                      '&:hover': { borderColor: '#388bfd', bgcolor: 'rgba(177,186,196,0.06)' },
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          fontWeight: isToday ? 700 : 500,
+                          color: isToday ? '#1f6feb' : '#8b949e',
+                          fontSize: '0.78rem',
+                        }}
+                      >
+                        {d}
+                      </Typography>
+                    </Box>
+                    {/* 单日打卡项较多时只在单元格内部滚动，不撑高日期框 */}
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.15, overflow: 'auto', flex: 1, minHeight: 0 }}>
+                      {checkinEntries.map((e, i) => (
+                        <MiniEntry key={i} e={e} todayStr={todayStr} />
+                      ))}
+                    </Box>
                   </Box>
-                  {/* 内部可滚动，展示全部打卡项状态 */}
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.15, overflow: 'auto', flex: 1, minHeight: 0 }}>
-                    {checkinEntries.map((e, i) => (
-                      <MiniEntry key={i} e={e} todayStr={todayStr} />
-                    ))}
-                  </Box>
-                </Box>
-              );
-            })}
+                );
+              })}
+            </Box>
           </Box>
 
           {/* 图例 */}
-          <Box sx={{ display: 'flex', gap: 1.5, mt: 1, flexWrap: 'wrap' }}>
+          <Box sx={{ display: 'flex', gap: 1.5, mt: 1, flexWrap: 'wrap', flexShrink: 0 }}>
             {[
               { c: '#3fb950', t: '打卡已完成' },
               { c: '#484f58', t: '未打卡' },
@@ -494,19 +519,21 @@ function SchedulePage() {
           </Box>
         </Box>
 
-        {/* 当日清单详情（打卡 / 待办 / 行动，可在此直接勾选完成） */}
+        {/* 当日清单详情：与左栏用分隔线划分，日期标题固定，只有明细区域滚动 */}
         <Box
           sx={{
             flex: 1,
             minWidth: 0,
-            bgcolor: '#161b22',
-            border: '1px solid #30363d',
-            borderRadius: '16px',
-            p: 1.5,
-            overflow: 'auto',
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: { xs: 'visible', md: 'hidden' },
+            px: 0.5,
+            borderLeft: { md: '1px solid #30363d' },
+            pl: { md: 2 },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 1, flexShrink: 0 }}>
             <Typography variant="h6" sx={{ color: '#c9d1d9', fontWeight: 700 }}>
               {selectedDate}
             </Typography>
@@ -514,39 +541,51 @@ function SchedulePage() {
               <Chip label="今天" size="small" sx={{ color: '#1f6feb', bgcolor: 'rgba(31,111,235,0.12)', fontSize: '0.65rem', height: 20 }} />
             )}
           </Box>
-          <DetailGroup title="打卡" color="#3fb950" entries={selectedCheckins} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
-          <DetailGroup title="待办" color="#d29922" entries={selectedTodos} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
-          <DetailGroup title="行动" color="#58a6ff" entries={selectedPhases} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
 
-          {/* 提醒：除「今天到期」之外的未完成行动项（已逾期 + 未来一周），逾期置顶，勾掉即退出 */}
-          <Box sx={{ borderTop: '1px solid #30363d', mt: 1, pt: 1.5 }}>
-            {/* 紫色与打卡(绿)/待办(琥珀)/行动(蓝)分开；本页红色只留给「已过期」状态 */}
-            <Typography variant="caption" sx={{ color: REMINDER_COLOR, fontWeight: 700, fontSize: '0.8rem', display: 'block', mb: 0.3 }}>
-              提醒（{reminders.length}）
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#484f58', fontSize: '0.7rem', display: 'block', mb: 0.5 }}>
-              今天到期的见上方「行动」；这里列已逾期与未来 {REMINDER_WINDOW} 天内待完成的行动项，勾掉即完成、该行随即退出提醒
-            </Typography>
-            {reminders.length === 0 ? (
-              <Typography variant="caption" sx={{ color: '#484f58', fontSize: '0.75rem' }}>近一周没有到期的行动项</Typography>
-            ) : (
-              reminders.map((item) => (
-                <ReminderRow key={`${item.todo.id}-${item.phase.id}`} item={item} onTogglePhase={onTogglePhase} />
-              ))
-            )}
+          <Box
+            data-schedule-detail-scroll
+            sx={{
+              flex: { xs: '0 0 auto', md: 1 },
+              minHeight: 0,
+              overflowY: { xs: 'visible', md: 'auto' },
+              overflowX: 'hidden',
+              scrollbarGutter: 'stable',
+              pr: { xs: 0, md: 0.5 },
+            }}
+          >
+            <DetailGroup title="打卡" color="#3fb950" entries={selectedCheckins} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
+            <DetailGroup title="待办" color="#d29922" entries={selectedTodos} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
+            <DetailGroup title="行动" color="#58a6ff" entries={selectedPhases} todayStr={todayStr} selectedDate={selectedDate} onToggleCheckin={onToggleCheckin} onToggleTodo={onToggleTodo} onTogglePhase={onTogglePhase} />
+
+            {/* 提醒：除「今天到期」之外的未完成行动项（已逾期 + 未来一周），逾期置顶，勾掉即退出 */}
+            <Box sx={{ borderTop: '1px solid #30363d', mt: 1, pt: 1.5 }}>
+              {/* 紫色与打卡(绿)/待办(琥珀)/行动(蓝)分开；本页红色只留给「已过期」状态 */}
+              <Typography variant="caption" sx={{ color: REMINDER_COLOR, fontWeight: 700, fontSize: '0.8rem', display: 'block', mb: 0.3 }}>
+                提醒（{reminders.length}）
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#484f58', fontSize: '0.7rem', display: 'block', mb: 0.5 }}>
+                今天到期的见上方「行动」；这里列已逾期与未来 {REMINDER_WINDOW} 天内待完成的行动项，勾掉即完成、该行随即退出提醒
+              </Typography>
+              {reminders.length === 0 ? (
+                <Typography variant="caption" sx={{ color: '#484f58', fontSize: '0.75rem' }}>近一周没有到期的行动项</Typography>
+              ) : (
+                reminders.map((item) => (
+                  <ReminderRow key={`${item.todo.id}-${item.phase.id}`} item={item} onTogglePhase={onTogglePhase} />
+                ))
+              )}
+            </Box>
+
+            {/* key 绑日期：切换选中日时清掉未提交的输入草稿 */}
+            <QuickNotes
+              key={selectedDate}
+              dateStr={selectedDate}
+              notes={notes}
+              onAdd={onAddNote}
+              onToggle={onToggleNote}
+              onDelete={onDeleteNote}
+            />
           </Box>
-
-          {/* key 绑日期：切换选中日时清掉未提交的输入草稿 */}
-          <QuickNotes
-            key={selectedDate}
-            dateStr={selectedDate}
-            notes={notes}
-            onAdd={onAddNote}
-            onToggle={onToggleNote}
-            onDelete={onDeleteNote}
-          />
         </Box>
-      </Box>
     </Box>
   );
 }
